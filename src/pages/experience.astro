@@ -52,19 +52,32 @@ const cvDownloadUrl = cvFileId
     </header>
 
     <section class="mt-16">
-      <h2 class="label mb-4">Experience</h2>
-      <ul class="border-t border-neutral-200 dark:border-neutral-800">
+      <h2 class="label mb-6">Experience</h2>
+      <ol class="journey">
         {
           experience.map((job) => (
-            <li class="grid gap-2 border-b border-neutral-200 py-5 dark:border-neutral-800 sm:grid-cols-[10rem_1fr] sm:gap-6">
-              <p class="meta">{range(job.start, job.end)}</p>
-              <div>
-                <h3 class="font-display text-xl">
-                  {job.role} <span class="font-sans text-base font-normal text-neutral-500 dark:text-neutral-400">· {job.org}</span>
-                </h3>
-                {job.location && <p class="meta mt-1">{job.location}</p>}
-                {job.highlights.length > 0 && (
-                  <ul class="mt-3 space-y-1.5">
+            <li class="journey-stop">
+              <span class="journey-node" aria-hidden="true" />
+              <details class="journey-card group" data-journey>
+                <summary class="journey-summary">
+                  <div class="min-w-0">
+                    <p class="meta">{range(job.start, job.end)}</p>
+                    <h3 class="font-display text-xl">
+                      {job.role}{' '}
+                      <span class="font-sans text-base font-normal text-neutral-500 dark:text-neutral-400">
+                        · {job.org}
+                      </span>
+                    </h3>
+                    {job.location && <p class="meta mt-1">{job.location}</p>}
+                  </div>
+                  <span class="journey-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </summary>
+                {job.highlights.length > 0 ? (
+                  <ul class="journey-detail space-y-1.5">
                     {job.highlights.map((highlight) => (
                       <li class="flex gap-2.5">
                         <span aria-hidden="true" class="text-neutral-500 dark:text-neutral-400">
@@ -74,12 +87,14 @@ const cvDownloadUrl = cvFileId
                       </li>
                     ))}
                   </ul>
+                ) : (
+                  <p class="journey-detail meta">No details listed.</p>
                 )}
-              </div>
+              </details>
             </li>
           ))
         }
-      </ul>
+      </ol>
     </section>
 
     <section class="mt-16">
@@ -141,3 +156,159 @@ const cvDownloadUrl = cvFileId
     </section>
   </article>
 </BaseLayout>
+
+<style>
+  /*
+   * Experience "journey": a vertical timeline. Each stop has a node on the
+   * left spine and a collapsible card. The spine is drawn on each stop so it
+   * flows continuously; the last stop hides its tail.
+   */
+  .journey {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .journey-stop {
+    position: relative;
+    padding-left: 2.25rem;
+    padding-bottom: 1rem;
+  }
+
+  /* Straight spine connecting this stop to the next. */
+  .journey-stop:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 0.4375rem; /* aligns with the 0.875rem node */
+    top: 1.5rem;
+    bottom: -0.25rem;
+    width: 1px;
+    background: var(--color-neutral-200);
+  }
+
+  :global(.dark) .journey-stop:not(:last-child)::before {
+    background: var(--color-neutral-800);
+  }
+
+  /* The node dot on the spine. */
+  .journey-node {
+    position: absolute;
+    left: 0;
+    top: 0.9rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 9999px;
+    background: var(--color-white);
+    border: 2px solid var(--color-neutral-400);
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
+    z-index: 1;
+  }
+
+  :global(.dark) .journey-node {
+    background: var(--color-neutral-950);
+    border-color: var(--color-neutral-600);
+  }
+
+  .journey-stop:has(.journey-card[open]) .journey-node {
+    border-color: var(--color-neutral-900);
+    background: var(--color-neutral-900);
+    box-shadow: 0 0 0 4px var(--color-neutral-200);
+  }
+
+  :global(.dark) .journey-stop:has(.journey-card[open]) .journey-node {
+    border-color: var(--color-white);
+    background: var(--color-white);
+    box-shadow: 0 0 0 4px var(--color-neutral-800);
+  }
+
+  .journey-card {
+    border: 1px solid var(--color-neutral-200);
+    border-radius: 0.5rem;
+    background: var(--color-white);
+    transition: border-color 150ms ease-out;
+  }
+
+  .journey-card[open] {
+    border-color: var(--color-neutral-300);
+  }
+
+  :global(.dark) .journey-card {
+    border-color: var(--color-neutral-800);
+    background-color: transparent;
+  }
+
+  :global(.dark) .journey-card[open] {
+    border-color: var(--color-neutral-700);
+  }
+
+  .journey-summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    list-style: none;
+  }
+
+  /* Hide the default disclosure triangle. */
+  .journey-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .journey-summary::marker {
+    content: '';
+  }
+
+  .journey-chevron {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    color: var(--color-neutral-500);
+    transition: rotate 200ms ease-out;
+  }
+
+  :global(.dark) .journey-chevron {
+    color: var(--color-neutral-400);
+  }
+
+  .journey-card[open] .journey-chevron {
+    rotate: 180deg;
+  }
+
+  .journey-summary:hover .journey-chevron {
+    color: var(--color-neutral-900);
+  }
+
+  :global(.dark) .journey-summary:hover .journey-chevron {
+    color: var(--color-white);
+  }
+
+  .journey-detail {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--color-neutral-200);
+    padding-top: 1rem;
+    color: var(--color-neutral-600);
+  }
+
+  :global(.dark) .journey-detail {
+    border-top-color: var(--color-neutral-800);
+    color: var(--color-neutral-300);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .journey-detail {
+      animation: journey-detail-in 200ms ease-out both;
+    }
+  }
+
+  @keyframes journey-detail-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+</style>
